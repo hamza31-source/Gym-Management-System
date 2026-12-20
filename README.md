@@ -27,9 +27,9 @@ Deletes use `PROTECT`. A membership or trainer that still has members, or a memb
 
 1. **Prerequisites:** Python 3.12+, SQL Server (Express or Developer), SSMS, and ODBC Driver 18 for SQL Server.
 2. **Create the database:** run [sql/00_create_database.sql](sql/00_create_database.sql) in SSMS.
-3. **Install the packages:**
+3. **Install the packages** (includes the SQL Server driver):
    ```powershell
-   pip install -r requirements.txt
+   pip install -r requirements-local.txt
    ```
 4. **Connection settings.** The defaults are `localhost\SQLEXPRESS`, database `GymDB`, and Windows authentication. If your instance is different, set the host:
    ```powershell
@@ -47,6 +47,20 @@ Deletes use `PROTECT`. A membership or trainer that still has members, or a memb
    ```
    Open `http://127.0.0.1:8001/` in your browser.
    Port 8000 may already be in use (for example by MySQL), so 8001 is used here.
+
+## Deployment (Render, PostgreSQL)
+
+The hosted version uses PostgreSQL instead of SQL Server, because a hosted app cannot reach a SQL Server instance on your PC. The settings choose the database from the `DATABASE_URL` variable.
+
+1. Push the repo to GitHub.
+2. In the Render dashboard, choose **New → Blueprint** and select this repo. [render.yaml](render.yaml) creates the web service and a free PostgreSQL database.
+3. Render sets `DJANGO_SECRET_KEY`, `DATABASE_URL` and the HTTPS settings. The build runs `collectstatic`, and the start command runs `migrate` before starting gunicorn.
+4. Open the URL Render gives you (`https://<service-name>.onrender.com`).
+
+Notes:
+- The app has no login yet, so anyone with the link can add, edit or delete records.
+- Render's free PostgreSQL database expires after about 30 days unless upgraded.
+- The free web service sleeps when idle, so the first request after a pause can take up to a minute.
 
 ## Tests
 

@@ -8,8 +8,9 @@ venv/
 .venv/
 env/
 
-# Local database and secrets
+# Local database, collected static files and secrets
 db.sqlite3
+staticfiles/
 .env
 *.env
 
