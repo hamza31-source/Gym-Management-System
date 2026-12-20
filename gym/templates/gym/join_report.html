@@ -1,0 +1,65 @@
+{% extends "gym/base.html" %}
+{% block title %}Join Report{% endblock %}
+{% block content %}
+<h1>Join Report</h1>
+<p class="muted">This report is built by joining the Member, Membership, Trainer and Payment tables.</p>
+
+<section class="stats">
+  <div class="stat"><span>Total Members</span><strong>{{ stats.total_members }}</strong></div>
+  <div class="stat"><span>Unique Paying Members</span><strong>{{ stats.unique_paying_members }}</strong></div>
+  <div class="stat"><span>Total Payments (SUM)</span><strong>{{ stats.total_payments|default_if_none:"0" }}</strong></div>
+  <div class="stat"><span>Average Payment (AVG)</span><strong>{{ stats.average_payment|floatformat:2|default_if_none:"0" }}</strong></div>
+  <div class="stat"><span>Lowest Payment (MIN)</span><strong>{{ stats.lowest_payment|default_if_none:"0" }}</strong></div>
+  <div class="stat"><span>Highest Payment (MAX)</span><strong>{{ stats.highest_payment|default_if_none:"0" }}</strong></div>
+  <div class="stat"><span>Payment Count (COUNT)</span><strong>{{ stats.payment_count }}</strong></div>
+</section>
+
+<h2>Members with Membership, Trainer and Payments</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Member</th><th>Father</th><th>Phone</th>
+        <th>Membership</th><th>Price</th><th>Trainer</th>
+        <th>No. of Payments</th><th>Total Paid</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in members %}
+        <tr>
+          <td>{{ m.member_name }}</td>
+          <td>{{ m.father_name }}</td>
+          <td>{{ m.phone }}</td>
+          <td>{{ m.membership.plan_name }}</td>
+          <td>{{ m.membership.price }}</td>
+          <td>{{ m.trainer.trainer_name }} <small class="muted">({{ m.trainer.specialization }})</small></td>
+          <td>{{ m.payment_count }}</td>
+          <td>{{ m.total_paid|default_if_none:"0" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" class="muted">No members yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>Membership Summary (GROUP BY + HAVING)</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Plan</th><th>Members (COUNT DISTINCT)</th><th>Revenue (SUM)</th></tr>
+    </thead>
+    <tbody>
+      {% for p in membership_summary %}
+        <tr>
+          <td>{{ p.plan_name }}</td>
+          <td>{{ p.member_count }}</td>
+          <td>{{ p.revenue|default_if_none:"0" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3" class="muted">No data yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

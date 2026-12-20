@@ -1,0 +1,4 @@
+Django==6.1.4
+mssql-django==2.0.0
+pyodbc==5.5.0
+reportlab==5.1.3

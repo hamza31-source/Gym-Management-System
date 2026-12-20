@@ -1,0 +1,62 @@
+{% extends "gym/base.html" %}
+{% block title %}Receipt #{{ payment.pk }}{% endblock %}
+{% block content %}
+<div class="no-print receipt-actions">
+  <a class="btn" href="{% url 'payment_list' %}">Back to payments</a>
+  <button type="button" class="btn btn-primary" onclick="window.print()">Print</button>
+  <a class="btn btn-primary" href="{% url 'payment_receipt_pdf' payment.pk %}">Download PDF</a>
+</div>
+
+<article class="card receipt" id="receipt">
+  <header class="receipt-head">
+    <div>
+      <h1>Gym Management System</h1>
+      <p class="muted">Payment Receipt</p>
+    </div>
+    <div class="receipt-no">
+      <div><strong>Receipt #</strong> {{ payment.pk }}</div>
+      <div><strong>Date:</strong> {{ payment.payment_date|date:"d M Y" }}</div>
+    </div>
+  </header>
+
+  <section class="receipt-grid">
+    <div>
+      <h2>Member</h2>
+      <dl>
+        <dt>Name</dt><dd>{{ member.member_name }}</dd>
+        <dt>Father name</dt><dd>{{ member.father_name }}</dd>
+        <dt>Gender / Age</dt><dd>{{ member.gender }} / {{ member.age }}</dd>
+        <dt>Phone</dt><dd>{{ member.phone }}</dd>
+        <dt>Address</dt><dd>{{ member.address|linebreaksbr }}</dd>
+      </dl>
+    </div>
+    <div>
+      <h2>Membership and trainer</h2>
+      <dl>
+        <dt>Plan</dt><dd>{{ membership.plan_name }}</dd>
+        <dt>Duration</dt><dd>{{ membership.duration }} month(s)</dd>
+        <dt>Plan price</dt><dd>{{ membership.price }}</dd>
+        <dt>Trainer</dt><dd>{{ trainer.trainer_name }} ({{ trainer.specialization }})</dd>
+      </dl>
+    </div>
+  </section>
+
+  <table class="receipt-table">
+    <thead>
+      <tr><th>Description</th><th>Method</th><th class="num">Amount</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Gym payment ({{ membership.plan_name }})</td>
+        <td>{{ payment.get_payment_method_display }}</td>
+        <td class="num">{{ payment.amount }}</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr><th colspan="2">Total paid by this member</th><th class="num">{{ total_paid }}</th></tr>
+    </tfoot>
+  </table>
+
+  <p class="muted receipt-footer">Thank you for your payment.</p>
+</article>
+{% endblock %}

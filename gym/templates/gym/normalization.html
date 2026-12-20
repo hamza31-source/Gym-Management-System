@@ -1,0 +1,60 @@
+{% extends "gym/base.html" %}
+{% block title %}Normalization{% endblock %}
+{% block content %}
+<h1>Normalization (1NF, 2NF, 3NF)</h1>
+<p class="muted">Normalization removes repeated data and prevents update and delete anomalies.</p>
+
+<section class="card">
+  <h2>Un-normalized example (everything in one table)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>member_name</th><th>phone</th><th>plan_name</th><th>plan_price</th><th>trainer_name</th><th>trainer_phone</th><th>payments</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Ahmed</td><td>03219876543</td><td>Gold</td><td>5000</td><td>Ali Raza</td><td>03001234567</td><td>1000, 2000, 2000</td></tr>
+        <tr><td>Bilal</td><td>03001112222</td><td>Gold</td><td>5000</td><td>Ali Raza</td><td>03001234567</td><td>5000</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Problems: the "Gold" price is repeated in every row, the trainer's phone is repeated, and one cell holds several payments.</p>
+</section>
+
+<section class="card">
+  <h2>1NF - First Normal Form</h2>
+  <ul>
+    <li>Every cell holds a single (atomic) value.</li>
+    <li>There are no repeating groups; each payment gets its own row.</li>
+    <li>Every row is unique and identified by a Primary Key.</li>
+  </ul>
+  <p><strong>In this project:</strong> Payment is a separate table, and each payment has its own row and <code>payment_id</code> (PK).</p>
+</section>
+
+<section class="card">
+  <h2>2NF - Second Normal Form</h2>
+  <ul>
+    <li>The table is in 1NF.</li>
+    <li>Every non-key column depends on the whole Primary Key, not just part of it (no partial dependency).</li>
+  </ul>
+  <p><strong>In this project:</strong> every table has a single-column Primary Key (<code>member_id</code>, <code>trainer_id</code>, <code>membership_id</code>, <code>payment_id</code>), so partial dependency cannot occur. If Member and Membership were stored together under a composite key, <code>plan_price</code> depends only on <code>membership_id</code>, so it would belong in its own table.</p>
+</section>
+
+<section class="card">
+  <h2>3NF - Third Normal Form</h2>
+  <ul>
+    <li>The table is in 2NF.</li>
+    <li>No transitive dependency: a non-key column must not depend on another non-key column.</li>
+  </ul>
+  <p><strong>In this project:</strong> <code>trainer_phone</code> is stored in the Trainer table, not in the Member table. Member keeps only <code>trainer_id</code> and gets the phone from Trainer. The price is stored in Membership, not in Member.</p>
+</section>
+
+<section class="card">
+  <h2>Final table structure</h2>
+  <ul>
+    <li><strong>Membership</strong>(membership_id PK, plan_name, duration, price)</li>
+    <li><strong>Trainer</strong>(trainer_id PK, trainer_name, phone, specialization)</li>
+    <li><strong>Member</strong>(member_id PK, member_name, father_name, gender, age, phone, address, membership_id FK, trainer_id FK)</li>
+    <li><strong>Payment</strong>(payment_id PK, member_id FK, payment_date, amount, payment_method)</li>
+  </ul>
+</section>
+{% endblock %}
